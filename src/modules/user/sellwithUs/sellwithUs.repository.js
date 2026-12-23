@@ -88,6 +88,32 @@ class sellwithUsRepository {
         }
     }
 
+    // requests of the logged-in user only
+    async mySellList({ page, limit }) {
+        try {
+            const loginDetails = httpContext.get("loginDetails");
+            const filter = {
+                userId: new mongoose.Types.ObjectId(loginDetails.loginId)
+            }
+            const [data, totalCount] = await Promise.all([
+                UserSelling.find(filter)
+                    .populate("categoryId", "categoryName")
+                    .sort({ _id: -1 })
+                    .skip((page - 1) * limit)
+                    .limit(limit)
+                    .lean(),
+                UserSelling.countDocuments(filter)
+            ]);
+            return {
+                data,
+                totalCount,
+                totalPages: Math.ceil(totalCount / limit),
+                currentPage: page
+            };
+        } catch (error) {
+            throw new baseError(500, error);
+        }
+    }
 
 }
 

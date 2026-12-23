@@ -47,6 +47,15 @@ class sellwithUsService {
             throw new baseError(500, error);
         }
     }
+
+    async mySellList(req) {
+        try {
+            const list = await sellwithUsRepository.mySellList(req);
+            return list;
+        } catch (error) {
+            throw new baseError(500, error);
+        }
+    }
 }
 
 export default new sellwithUsService();

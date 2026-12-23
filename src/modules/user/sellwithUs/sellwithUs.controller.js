@@ -1,7 +1,7 @@
 import sellwthUsService from "./sellwthUs.service.js";
 import response from "../../../utils/response.js";
 import UserSelling from "./sellwithUs.model.js";
-import userSellingValidator from "./sellwithUs.validator.js";
+import userSellingValidator, { mySellValidator } from "./sellwithUs.validator.js";
 import { saveFile }
     from "../../../utils/fileHandler.js"
 import { sendSellNotificationToAdmin } from "../../../utils/sendNotification.js";
@@ -130,5 +130,46 @@ export async function privateSelling(req, resp) {
         console.error("ADD USER SELLING ERROR:", error);
         throw (error);
 
+    }
+}
+
+export async function mySellList(req, resp) {
+    try {
+        const { value, error } = mySellValidator.validate(req.query, {
+            abortEarly: false,
+            stripUnknown: true
+        });
+
+        if (error) {
+            return resp.status(400).json(
+                response(400, "invalid data format", error.details)
+            );
+        }
+
+        const list = await sellwthUsService.mySellList(value);
+
+        const formattedResponse = {
+            ...list,
+            data: list.data.map((item) => ({
+                _id: item._id,
+                categoryName: item.categoryId?.categoryName || "",
+                sellType: item.sellType === "Private" ? "Private Sale" : "Sell with Us",
+                status: item.isListed ? "Listed" : "Submitted",
+                description: item.description || "",
+                country: item.country || "",
+                acquiredFrom: item.acquiredFrom || "",
+                listingPeriod: item.listingPeriod || "",
+                photos: (item.photos || []).map((photo) => `${process.env.BASE_URL}${photo}`),
+                addedDate: item.addedData || item._id.getTimestamp()
+            }))
+        };
+
+        return resp.status(200).json(
+            response(200, "my sell list", formattedResponse)
+        );
+    } catch (error) {
+        return resp.status(500).json(
+            response(500, error.message || "Internal Server Error")
+        );
     }
 }

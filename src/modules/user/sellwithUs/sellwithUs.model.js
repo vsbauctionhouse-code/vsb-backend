@@ -17,6 +17,10 @@ const userSellingSchema = mongoose.Schema({
         type:String,
         default:null
     },
+    acquiredFrom:{
+        type:String,
+        default:null
+    },
     listingPeriod:{
         type:String,
         required:true

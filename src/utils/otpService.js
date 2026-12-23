@@ -1,6 +1,8 @@
 import transporter from "../config/mailer.config.js";
 
 export const sendOtpEmail = async (toEmail, toName, otp) => {
+  console.log("sendOtpEmail to:", toEmail);
+
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
       <h2 style="color: #1a1a1a;">Verify Your Email</h2>
@@ -16,16 +18,33 @@ export const sendOtpEmail = async (toEmail, toName, otp) => {
     </div>
   `;
 
-  const info = await transporter.sendMail({
-    from: `"${process.env.SENDER_NAME}" <${process.env.SENDER_EMAIL}>`,
-    to: toEmail,
-    subject: "Your VSB Auction House Verification Code",
-    html: htmlContent,
-  });
+  try {
+    const info = await transporter.sendMail({
+      from: `"${process.env.SENDER_NAME}" <${process.env.SENDER_EMAIL}>`,
+      to: toEmail,
+      subject: "Your VSB Auction House Verification Code",
+      html: htmlContent,
+    });
 
-  return info;
-};
+    console.log("OTP email sent:", {
+      messageId: info.messageId,
+      accepted: info.accepted,
+      rejected: info.rejected,
+      response: info.response,
+    });
 
+    return info;
+   } catch (error) {
+  console.error("sendOtpEmail failed:", error.message);
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("DEV ONLY OTP:", otp);
+    return { messageId: "dev-mode" };
+  }
+
+  throw error;
+}}
+;
 
 export const generateOtp = () => {
   // return 123456

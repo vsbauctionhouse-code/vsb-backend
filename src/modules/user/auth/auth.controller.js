@@ -4,6 +4,7 @@ import { signupValidator } from "./auth.validator.js";
 import { generateOtp } from "../../../utils/otpService.js";
 
 export async function signup(req, resp) {
+    console.log("User Signup : ");
     try {
         if (!req.body) {
             return resp.status(400).json(response(400, "req.body is required"));

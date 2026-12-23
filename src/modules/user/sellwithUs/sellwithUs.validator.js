@@ -20,6 +20,10 @@ const userSellingValidator = Joi.object({
         .trim()
         .allow(null, ""),
 
+    acquiredFrom: Joi.string()
+        .trim()
+        .allow(null, ""),
+
     listingPeriod: Joi.string()
         .trim()
         .required()
@@ -44,6 +48,11 @@ const userSellingValidator = Joi.object({
     description: Joi.string()
         .trim()
         .allow("", null)
+});
+
+export const mySellValidator = Joi.object({
+    page: Joi.number().integer().min(1).default(1),
+    limit: Joi.number().integer().min(1).max(50).default(10)
 });
 
 export default userSellingValidator;
