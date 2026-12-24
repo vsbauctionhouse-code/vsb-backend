@@ -21,6 +21,15 @@ class userSellingService{
         }
     }
 
+    async updateRequestStatus(req){
+        try {
+            const update = await userSellingRepository.updateRequestStatus(req);
+            return update;
+        } catch (error) {
+            throw new baseError(500,error);
+        }
+    }
+
     async deleteUserSelling(req){
         try {
             await userSellingRepository.deleteUserSelling(req);

@@ -94,6 +94,8 @@ class userSellingRespository {
                                 userMobile: "$userInfo.mobile",
                                 userName: "$user.fullName",
                                 isListed: 1,
+                                requestStatus: 1,
+                                adminMessage: 1,
                             },
                         },
                         { $skip: skip },
@@ -131,6 +133,23 @@ class userSellingRespository {
             }
             const updateQuery = await UserSelling.findOneAndUpdate(filter, updateData);
             return true;
+        } catch (error) {
+            throw new baseError(500, error);
+        }
+    }
+
+    async updateRequestStatus(req) {
+        try {
+            const updated = await UserSelling.findByIdAndUpdate(
+                req.id,
+                {
+                    requestStatus: req.status,
+                    adminMessage: req.message,
+                    modifiedDate: new Date()
+                },
+                { new: true, runValidators: true }
+            ).lean();
+            return updated;
         } catch (error) {
             throw new baseError(500, error);
         }
@@ -242,6 +261,8 @@ class userSellingRespository {
                                 userMobile: "$userInfo.mobile",
                                 userName: "$user.fullName",
                                 isListed: 1,
+                                requestStatus: 1,
+                                adminMessage: 1,
                                 sellType : 1,
                             },
                         },

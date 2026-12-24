@@ -133,6 +133,12 @@ export async function privateSelling(req, resp) {
     }
 }
 
+function getSellStatus(item) {
+    if (item.requestStatus === "Rejected") return "Rejected";
+    if (item.isListed) return "Listed";
+    return item.requestStatus || "Submitted";
+}
+
 export async function mySellList(req, resp) {
     try {
         const { value, error } = mySellValidator.validate(req.query, {
@@ -154,7 +160,8 @@ export async function mySellList(req, resp) {
                 _id: item._id,
                 categoryName: item.categoryId?.categoryName || "",
                 sellType: item.sellType === "Private" ? "Private Sale" : "Sell with Us",
-                status: item.isListed ? "Listed" : "Submitted",
+                status: getSellStatus(item),
+                adminMessage: item.adminMessage || "",
                 description: item.description || "",
                 country: item.country || "",
                 acquiredFrom: item.acquiredFrom || "",

@@ -1,5 +1,6 @@
 import userSellingService from "./userSelling.service.js";
 import response from "../../../utils/response.js";
+import { requestStatusValidator } from "./userSelling.validator.js";
 const BASE_URL = process.env.BASE_URL;
 
 export async function userSellingList(req, resp) {
@@ -35,6 +36,37 @@ export async function markListed(req,resp){
        return resp.status(500).json(
             response(500, error.message || "Internal Server Error")
         ) 
+    }
+}
+
+export async function updateRequestStatus(req, resp) {
+    try {
+        const { value, error } = requestStatusValidator.validate(req.body || {}, {
+            abortEarly: false,
+            stripUnknown: true
+        });
+
+        if (error) {
+            return resp.status(400).json(
+                response(400, error.details[0].message, error.details)
+            );
+        }
+
+        const updated = await userSellingService.updateRequestStatus(value);
+
+        if (!updated) {
+            return resp.status(404).json(
+                response(404, "sell request not found")
+            );
+        }
+
+        return resp.status(200).json(
+            response(200, `request ${value.status.toLowerCase()} successfully`)
+        );
+    } catch (error) {
+        return resp.status(500).json(
+            response(500, error.message || "Internal Server Error")
+        );
     }
 }
 

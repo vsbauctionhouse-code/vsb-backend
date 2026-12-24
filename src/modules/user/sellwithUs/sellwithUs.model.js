@@ -43,6 +43,16 @@ const userSellingSchema = mongoose.Schema({
     sellType : {
         type : String
     },
+    // admin decision, empty until the admin approves or rejects
+    requestStatus:{
+        type:String,
+        enum:["Approved","Rejected",null],
+        default:null
+    },
+    adminMessage:{
+        type:String,
+        default:""
+    },
     addedData:{
         type:Date,
         default: Date.now
