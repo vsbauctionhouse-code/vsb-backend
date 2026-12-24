@@ -125,7 +125,13 @@ class userAuthRepository {
 
             console.log("static" , process.env.STATIC_OTP)
             const email = req.email.trim().toLowerCase();
-            const otp = email === process.env.STATIC_OTP_EMAIL ? process.env.STATIC_OTP : req.otp;
+            // STATIC_OTP_EMAIL can hold one or more test emails, separated by commas
+            const testEmails = (process.env.STATIC_OTP_EMAIL || "")
+                .split(",")
+                .map((item) => item.trim().toLowerCase())
+                .filter(Boolean);
+            const isTestEmail = Boolean(process.env.STATIC_OTP) && testEmails.includes(email);
+            const otp = isTestEmail ? process.env.STATIC_OTP : req.otp;
 
             const filter = {
                 email: req.email,
@@ -139,7 +145,10 @@ class userAuthRepository {
                 throw new baseError(404, 'User not found or inactive');
             }
 
-            await sendOtpEmail(login.email, login.fullName, otp);
+            // test emails use the fixed OTP, so no email is sent
+            if (!isTestEmail) {
+                await sendOtpEmail(login.email, login.fullName, otp);
+            }
             return login;
         } catch (error) {
             throw new baseError(500, error);
